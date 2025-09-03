@@ -1,0 +1,53 @@
+// include ':app'
+
+// def localPropertiesFile = new File(rootProject.projectDir, "local.properties")
+// def properties = new Properties()
+
+// assert localPropertiesFile.exists()
+// localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
+
+// def flutterSdkPath = properties.getProperty("flutter.sdk")
+// assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+// plugins {
+//     id("dev.flutter.flutter-gradle-plugin") version "1.0.0"
+// }
+
+// // apply from: "$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader.gradle"
+// android/settings.gradle — Gradle 8+ compatible
+
+pluginManagement {
+    // Load flutter.sdk from local.properties
+    def localPropertiesFile = new File(rootDir, "local.properties")
+    def properties = new Properties()
+    assert localPropertiesFile.exists()
+    localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
+
+    def flutterSdkPath = properties.getProperty("flutter.sdk")
+    assert flutterSdkPath != null : "flutter.sdk not set in local.properties"
+
+    // Wire Flutter's build logic
+    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+// Nothing else may precede this block
+plugins {
+    id "dev.flutter.flutter-gradle-plugin" version "1.0.0"
+}
+
+// Optional but recommended for Gradle 8 repo management
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// Module includes go AFTER plugins {}
+include(":app")
